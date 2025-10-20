@@ -1,0 +1,257 @@
+<%- include('includes/header') %>
+
+<link rel="stylesheet" type="text/css" href="/css/products.css" />
+
+<body>
+  <div class="products-container">
+    <div class="navigation-menu">
+      <ul class="nav justify-content-center">
+        <li class="nav-item" style="cursor: pointer">
+          <a class="nav-link active" href="/admin/">Home</a>
+        </li>
+        <li class="nav-item" style="cursor: pointer">
+          <a class="nav-link" href="/admin/product/all">Books</a>
+        </li>
+        <li class="nav-item" style="cursor: pointer">
+          <a class="nav-link" href="/admin/user/all">Users</a>
+        </li>
+        <li
+          class="nav-item"
+          style="cursor: pointer"
+          onclick="return confirm('Do you want to logout?')"
+        >
+          <a class="nav-link" href="/admin/logout">Logout</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="restaurant-menu-frame">
+      <div class="board">
+        <div class="dishes-table">
+          <span class="new-dish-txt" style="margin-bottom: 30px">
+            BOOKS
+          </span>
+          <table class="table table-bordered table-hover">
+            <thead class="thead-light">
+              <tr class="thead-light">
+                <th scope="col">T/r</th>
+                <th scope="col">Book Title</th>
+                <th scope="col">Book Genre</th>
+                <th scope="col">Book Format</th>
+                <th scope="col">Book Price</th>
+                <th scope="col">Book Quantity</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <% products.map(function(value, key) { %>
+            <tbody style="background: white">
+              <td><%= key + 1 %></td>
+              <td><%= value.bookTitle %></td>
+              <td><%= value.bookGenre %></td>
+              <td><%= value.bookFormat %></td>
+              <td><%= value.bookPrice %></td>
+              <td><%= value.bookQuantity %></td>
+              <td>
+                <select
+                  class="spec-select new-product-status"
+                  id="<%= value._id %>"
+                >
+                  <option value="PAUSE" <%= value.bookStatus === 'PAUSE' ? 'selected': '' %>>PAUSE</option>
+                  <option value="PROCESS" <%= value.bookStatus === 'PROCESS' ? 'selected': '' %>>PROCESS</option>
+                  <option value="DELETE" <%= value.bookStatus === 'DELETE' ? 'selected': '' %>>DELETE</option>
+                </select>
+              </td>
+            </tbody>
+            <% }) %>
+          </table>
+          <div
+            class="long-input"
+            style="align-items: flex-end; margin-bottom: 25px"
+          >
+            <button class="btn btn-primary" id="process-btn">
+              New Product
+            </button>
+          </div>
+        </div>
+
+        <form
+          onsubmit="return validateForm()"
+          action="/admin/product/create"
+          method="POST"
+          class="dish-container"
+          enctype="multipart/form-data"
+        >
+          <div class="long-input" style="display: flex; align-items: center">
+            <span class="new-dish-txt">NEW PRODUCT DETAIL</span>
+          </div>
+
+          <div class="login-input-frame">
+            <div class="long-input">
+              <label>Book Title</label>
+              <input
+                type="text"
+                placeholder="Book Title"
+                name="bookTitle"
+                class="product-name"
+                required
+              />
+            </div>
+            <div class="long-input">
+              <label>Book Author</label>
+              <input
+                type="text"
+                placeholder="Book Author"
+                name="bookAuthor"
+                class="product-author"
+                required
+              />
+            </div>
+            <input
+              name="bookStatus"
+              value="PAUSE"
+              class="product-status"
+              hidden
+            />
+          </div>
+
+          <div class="half-input-frame">
+            <div class="half-input">
+              <label>Book Price</label>
+              <input
+                type="number"
+                placeholder="Price"
+                name="bookPrice"
+                class="product-price"
+                required
+              />
+            </div>
+            <div class="half-input">
+              <label>Book Quantity</label>
+              <input
+                type="number"
+                placeholder="Quantity"
+                name="bookQuantity"
+                class="product-left-count"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="half-input-frame">
+            <div class="half-input">
+              <label>Book Genre</label>
+              <select class="product-genre" name="bookGenre" required>
+                <option value="FICTION">Fiction</option>
+                <option value="NON_FICTION">Non Fiction</option>
+                <option value="SCIENCE_FICTION">Science Fiction</option>
+                <option value="FANTASY">Fantasy</option>
+                <option value="MYSTERY">Mystery</option>
+                <option value="ROMANCE">Romance</option>
+                <option value="HORROR">Horror</option>
+                <option value="BIOGRAPHY">Biography</option>
+                <option value="HISTORY">History</option>
+                <option value="SELF_HELP">Self Help</option>
+                <option value="CHILDREN">Children</option>
+                <option value="YOUNG_ADULT">Young Adult</option>
+                <option value="POETRY">Poetry</option>
+                <option value="DRAMA">Drama</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+
+            <div class="half-input">
+              <label>Book Format</label>
+              <select class="product-format" name="bookFormat" required>
+                <option value="PAPERBACK">Paperback</option>
+                <option value="EBOOK">Ebook</option>
+                <option value="AUDIOBOOK">Audiobook</option>
+              </select>
+            </div>
+
+            <div class="half-input">
+              <label>Book Condition</label>
+              <select class="product-condition" name="bookCondition" required>
+                <option value="NEW">New</option>
+                <option value="GOOD">Good</option>
+                <option value="ACCEPTABLE">Acceptable</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="long-input">
+            <label>Book Description</label>
+            <textarea name="bookDescription" class="product-desc"></textarea>
+          </div>
+
+          <div class="img-frame">
+            <label>Book Images</label>
+            <div class="media-frame">
+              <div class="upload-img-box">
+                <img src="/img/bunny.png" class="1" id="image-section-1" />
+                <input
+                  type="file"
+                  id="file"
+                  name="bookImages"
+                  class="image-one"
+                  required
+                  onchange="previewFileHandler(this, 1)"
+                />
+              </div>
+              <div class="upload-img-box">
+                <img src="/img/bunny.png" class="2" id="image-section-2" />
+                <input
+                  type="file"
+                  id="file"
+                  name="bookImages"
+                  class="image-two"
+                  onchange="previewFileHandler(this, 2)"
+                />
+              </div>
+              <div class="upload-img-box">
+                <img src="/img/bunny.png" class="3" id="image-section-3" />
+                <input
+                  type="file"
+                  id="file"
+                  name="bookImages"
+                  class="image-three"
+                  onchange="previewFileHandler(this, 3)"
+                />
+              </div>
+              <div class="upload-img-box">
+                <img src="/img/bunny.png" class="4" id="image-section-4" />
+                <input
+                  type="file"
+                  id="file"
+                  name="bookImages"
+                  class="image-four"
+                  onchange="previewFileHandler(this, 4)"
+                />
+              </div>
+              <div class="upload-img-box">
+                <img src="/img/bunny.png"class="5" id="image-section-5" />
+                <input
+                  type="file"
+                  id="file"
+                  name="bookImages"
+                  class="image-five"
+                  onchange="previewFileHandler(this, 5)"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="operation-buttons">
+            <button class="btn btn-danger" id="cancel-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="create-btn">
+              Create
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript" src="/js/products.js"></script>
+</body>
+
+<%- include('includes/footer') %>
